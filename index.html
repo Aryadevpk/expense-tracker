@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Expense Tracker — Daily Finance</title>
+	<meta name="description" content="Track your daily expenses with charts, filters, and categories." />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+		rel="stylesheet" />
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+	<link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+	<!-- ===== APP WRAPPER ===== -->
+	<div class="app">
+
+		<!-- HEADER -->
+		<header class="header">
+			<div class="header__inner container">
+				<div class="header__brand">
+					<div class="header__icon">💸</div>
+					<div>
+						<h1 class="header__title">Expense Tracker</h1>
+						<p class="header__sub">Daily Finance Dashboard</p>
+					</div>
+				</div>
+				<div class="header__actions">
+					<button id="btn-manage-categories" class="btn btn--ghost" title="Manage Categories">
+						<span>🏷️</span> Categories
+					</button>
+					<button id="btn-clear-all" class="btn btn--danger-ghost" title="Clear All Data">
+						<span>🗑️</span> Clear All
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- MAIN -->
+		<main class="container main">
+
+			<!-- ADD / FILTER PANEL -->
+			<section class="card form-card">
+				<form id="expense-form" novalidate>
+
+					<!-- Add Expense Row -->
+					<div class="form-section">
+						<h2 class="section-title">Add Expense</h2>
+						<div class="form-grid">
+							<div class="field">
+								<label for="date">Date</label>
+								<input id="date" type="date" required />
+							</div>
+							<div class="field">
+								<label for="amount">Amount (₹)</label>
+								<input id="amount" type="number" inputmode="decimal" step="0.01" min="0"
+									placeholder="0.00" required />
+							</div>
+							<div class="field">
+								<label for="category">Category</label>
+								<select id="category"></select>
+							</div>
+							<div class="field field--grow">
+								<label for="note">Note <span class="optional">(optional)</span></label>
+								<input id="note" type="text" placeholder="Store / details…" />
+							</div>
+							<div class="field field--btn">
+								<label>&nbsp;</label>
+								<button id="btn-submit" class="btn btn--primary" type="submit">
+									<span id="submit-icon">＋</span>
+									<span id="submit-label">Add</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- Filter Row -->
+					<div class="form-section form-section--filters">
+						<h2 class="section-title">Filter</h2>
+						<div class="filter-row">
+							<select id="filter-period"></select>
+							<select id="filter-category">
+								<option value="">All categories</option>
+							</select>
+							<input id="search" type="text" placeholder="🔍 Search note…" />
+						</div>
+					</div>
+
+				</form>
+			</section>
+
+			<!-- KPI CARDS -->
+			<section class="kpis">
+				<div class="kpi-card kpi-card--blue">
+					<div class="kpi-card__icon">💰</div>
+					<div class="kpi-card__body">
+						<div class="kpi-card__label">Total Spent</div>
+						<div class="kpi-card__value" id="kpi-total">₹0.00</div>
+					</div>
+					<span class="kpi-card__badge" id="kpi-period">—</span>
+				</div>
+				<div class="kpi-card kpi-card--green">
+					<div class="kpi-card__icon">📅</div>
+					<div class="kpi-card__body">
+						<div class="kpi-card__label">Avg per Day</div>
+						<div class="kpi-card__value" id="kpi-daily">₹0.00</div>
+					</div>
+					<span class="kpi-card__badge" id="kpi-days">0 days</span>
+				</div>
+				<div class="kpi-card kpi-card--purple">
+					<div class="kpi-card__icon">🏆</div>
+					<div class="kpi-card__body">
+						<div class="kpi-card__label">Top Category</div>
+						<div class="kpi-card__value" id="kpi-topcat">—</div>
+					</div>
+					<span class="kpi-card__badge" id="kpi-topcat-amt">₹0.00</span>
+				</div>
+			</section>
+
+			<!-- CHARTS -->
+			<section class="charts-grid">
+				<div class="card chart-card">
+					<h3 class="card__title">Week View <span class="card__subtitle">Last 7 days</span></h3>
+					<canvas id="weekChart"></canvas>
+				</div>
+				<div class="card chart-card">
+					<h3 class="card__title">Month Trend <span class="card__subtitle">Last 6 months</span></h3>
+					<canvas id="monthChart"></canvas>
+				</div>
+				<div class="card chart-card">
+					<h3 class="card__title">Category Share <span class="card__subtitle">Filtered</span></h3>
+					<canvas id="categoryChart"></canvas>
+				</div>
+			</section>
+
+			<!-- EXPENSE TABLE -->
+			<section class="card table-card">
+				<div class="table-header">
+					<h3 class="card__title">All Expenses</h3>
+					<span class="badge" id="count-label">0 items</span>
+				</div>
+				<div class="table-wrapper">
+					<table id="expense-table">
+						<thead>
+							<tr>
+								<th>Date</th>
+								<th>Amount</th>
+								<th>Category</th>
+								<th>Note</th>
+								<th class="th-actions">Actions</th>
+							</tr>
+						</thead>
+						<tbody id="tbody"></tbody>
+					</table>
+					<div id="empty-state" class="empty-state hidden">
+						<div class="empty-state__icon">📭</div>
+						<p>No expenses found. Add one above!</p>
+					</div>
+				</div>
+			</section>
+
+		</main>
+	</div>
+
+	<!-- ===== EDIT MODAL ===== -->
+	<div id="modal-edit" class="modal-overlay hidden" role="dialog" aria-modal="true"
+		aria-labelledby="modal-edit-title">
+		<div class="modal">
+			<div class="modal__header">
+				<h2 id="modal-edit-title" class="modal__title">Edit Expense</h2>
+				<button class="modal__close" id="modal-edit-close" aria-label="Close">✕</button>
+			</div>
+			<div class="modal__body">
+				<form id="edit-form" novalidate>
+					<input type="hidden" id="edit-id" />
+					<div class="form-grid">
+						<div class="field">
+							<label for="edit-date">Date</label>
+							<input id="edit-date" type="date" required />
+						</div>
+						<div class="field">
+							<label for="edit-amount">Amount (₹)</label>
+							<input id="edit-amount" type="number" step="0.01" min="0" required />
+						</div>
+						<div class="field">
+							<label for="edit-category">Category</label>
+							<select id="edit-category"></select>
+						</div>
+						<div class="field field--grow">
+							<label for="edit-note">Note</label>
+							<input id="edit-note" type="text" placeholder="Details…" />
+						</div>
+					</div>
+					<div class="modal__footer">
+						<button type="button" class="btn btn--ghost" id="modal-edit-cancel">Cancel</button>
+						<button type="submit" class="btn btn--primary">Save Changes</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- ===== CATEGORIES MODAL ===== -->
+	<div id="modal-cats" class="modal-overlay hidden" role="dialog" aria-modal="true"
+		aria-labelledby="modal-cats-title">
+		<div class="modal modal--sm">
+			<div class="modal__header">
+				<h2 id="modal-cats-title" class="modal__title">Manage Categories</h2>
+				<button class="modal__close" id="modal-cats-close" aria-label="Close">✕</button>
+			</div>
+			<div class="modal__body">
+				<div id="cats-list" class="cats-list"></div>
+				<div class="cats-add-row">
+					<input id="cats-new-input" type="text" placeholder="New category name…" />
+					<button type="button" class="btn btn--primary" id="cats-add-btn">Add</button>
+				</div>
+			</div>
+			<div class="modal__footer">
+				<button type="button" class="btn btn--ghost" id="modal-cats-cancel">Close</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- ===== TOAST ===== -->
+	<div id="toast" class="toast hidden" role="alert"></div>
+
+	<script src="app.js"></script>
+</body>
+
+</html>
